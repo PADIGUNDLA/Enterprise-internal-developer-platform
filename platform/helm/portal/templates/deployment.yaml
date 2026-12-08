@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devopshub-portal
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: devopshub-portal }
+  template:
+    metadata:
+      labels: { app: devopshub-portal }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: portal
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.containerPort }}
+          env:
+            - name: DEV_MODE
+              value: "true"
+          readinessProbe:
+            httpGet: { path: /ready, port: {{ .Values.containerPort }} }
+            initialDelaySeconds: 3
+          livenessProbe:
+            httpGet: { path: /health, port: {{ .Values.containerPort }} }
+            initialDelaySeconds: 5
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities: { drop: ["ALL"] }

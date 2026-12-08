@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOpsHub</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <aside>
+    <h1>DevOpsHub</h1>
+    <nav><a href="#overview">Overview</a><a href="#catalog">Service Catalog</a><a href="#incidents">Incidents</a></nav>
+  </aside>
+  <main>
+    <header><h2>Internal Developer Platform</h2><span class="status">Core: local</span></header>
+    <section id="overview" class="cards">
+      <article><strong>{{ services|length }}</strong><span>Registered services</span></article>
+      <article><strong>{{ incidents|length }}</strong><span>Incident records</span></article>
+      <article><strong>{{ "DEV" if dev_mode else "SAFE" }}</strong><span>Runtime mode</span></article>
+    </section>
+    <section id="catalog"><h3>Service Catalog</h3>
+      <div class="grid">{% for service in services %}
+      <article><h4>{{ service.name }}</h4><p>{{ service.description }}</p><small>{{ service.owner }} · {{ service.tier }}</small></article>
+      {% endfor %}</div>
+    </section>
+    <section id="incidents"><h3>Incidents</h3>
+      {% if incidents %}
+      <table><thead><tr><th>Title</th><th>Severity</th><th>Status</th></tr></thead><tbody>
+      {% for incident in incidents %}<tr><td>{{ incident.title }}</td><td>{{ incident.severity }}</td><td>{{ incident.status }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<p>No incident records.</p>{% endif %}
+    </section>
+  </main>
+</body>
+</html>

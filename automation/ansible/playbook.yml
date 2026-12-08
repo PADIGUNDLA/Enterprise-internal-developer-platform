@@ -1,0 +1,14 @@
+- name: Validate local DevOpsHub environment
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Check Docker command
+      ansible.builtin.command: docker --version
+      changed_when: false
+      register: docker_version
+      failed_when: docker_version.rc != 0
+
+    - name: Print Docker version
+      ansible.builtin.debug:
+        var: docker_version.stdout

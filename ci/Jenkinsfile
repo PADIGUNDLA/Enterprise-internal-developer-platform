@@ -1,0 +1,21 @@
+pipeline {
+  agent any
+  options { timestamps() }
+  stages {
+    stage('Lint') {
+      steps { sh 'python -m compileall -q portal services tests' }
+    }
+    stage('Test') {
+      steps { sh 'python -m pytest -q --junitxml=test-results.xml' }
+    }
+    stage('Security') {
+      steps {
+        sh 'python scripts/docs_check.py'
+        sh 'docker build -f portal/Dockerfile -t devopshub/portal:${BUILD_NUMBER} .'
+      }
+    }
+  }
+  post {
+    always { junit allowEmptyResults: true, testResults: 'test-results.xml' }
+  }
+}
